@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Pixly — CSS Inspector: Box Model, Fonts & Colors",
+  "short_name": "Pixly",
+  "version": "0.3.0",
+  "description": "Hover any element to see box model, typography, colors, and dimensions — instantly. 100% local, no account, privacy-first.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "Pixly — click to toggle inspector"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["storage", "activeTab", "scripting"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["overlay.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["overlay.css", "icons/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

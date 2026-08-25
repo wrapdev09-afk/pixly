@@ -1,0 +1,402 @@
+#pixly-root {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#pixly-root[data-theme="dark"] {
+  --pixly-card-bg: rgba(28, 28, 32, 0.94);
+  --pixly-card-surface: #26262c;
+  --pixly-card-surface-sub: #2e2e36;
+  --pixly-text: #ffffff;
+  --pixly-text-sub: #e2e8f0;
+  --pixly-text-dim: #94a3b8;
+  --pixly-border: rgba(255, 255, 255, 0.12);
+  --pixly-border-sub: rgba(255, 255, 255, 0.06);
+  --pixly-accent: #38e0c9;
+  --pixly-accent-hover: #2ec4af;
+  --pixly-accent-text: #0d1e1b;
+  --pixly-accent-dim: rgba(56, 224, 201, 0.16);
+  --pixly-card-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --pixly-checker-1: #18181b;
+  --pixly-checker-2: #27272a;
+}
+
+#pixly-root[data-theme="light"] {
+  --pixly-card-bg: rgba(255, 255, 255, 0.96);
+  --pixly-card-surface: #f8fafc;
+  --pixly-card-surface-sub: #f1f5f9;
+  --pixly-text: #0f172a;
+  --pixly-text-sub: #1e293b;
+  --pixly-text-dim: #64748b;
+  --pixly-border: #e2e8f0;
+  --pixly-border-sub: #f1f5f9;
+  --pixly-accent: #0f9d8e;
+  --pixly-accent-hover: #0d887b;
+  --pixly-accent-text: #ffffff;
+  --pixly-accent-dim: rgba(15, 157, 142, 0.12);
+  --pixly-card-shadow: 0 14px 32px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.05);
+  --pixly-checker-1: #e2e8f0;
+  --pixly-checker-2: #cbd5e1;
+}
+
+/* Box model highlight */
+.pixly-overlay {
+  position: fixed;
+  display: none;
+  top: var(--pixly-top, 0);
+  left: var(--pixly-left, 0);
+  width: var(--pixly-width, 0);
+  height: var(--pixly-height, 0);
+  box-sizing: border-box;
+
+  border-top: var(--pixly-border-top, 0) solid rgba(255, 205, 60, 0.55);
+  border-right: var(--pixly-border-right, 0) solid rgba(255, 205, 60, 0.55);
+  border-bottom: var(--pixly-border-bottom, 0) solid rgba(255, 205, 60, 0.55);
+  border-left: var(--pixly-border-left, 0) solid rgba(255, 205, 60, 0.55);
+
+  outline: 2px solid var(--pixly-accent);
+  outline-offset: 1px;
+
+  box-shadow:
+    0 0 0 var(--pixly-padding-top, 0) rgba(80, 200, 120, 0.35) inset,
+    0 0 0 9999px rgba(56, 224, 201, 0.04);
+}
+
+.pixly-overlay.visible {
+  display: block;
+}
+
+.pixly-overlay.locked {
+  outline: 2.5px solid var(--pixly-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Compact Inspector Modal Card ---------- */
+.pixly-card-modal {
+  position: fixed;
+  display: none;
+  top: var(--pixly-tt-top, 50px);
+  left: var(--pixly-tt-left, 50px);
+  width: 370px; /* compact size */
+  max-width: calc(100vw - 24px);
+  background: var(--pixly-card-bg);
+  color: var(--pixly-text);
+  border: 1px solid var(--pixly-border);
+  border-radius: 14px;
+  box-shadow: var(--pixly-card-shadow);
+  padding: 14px;
+  box-sizing: border-box;
+  z-index: 2147483647;
+  pointer-events: none; /* allows hovering without blocking cursor */
+  user-select: none;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: top 0.06s ease-out, left 0.06s ease-out;
+  transform: translateZ(0);
+}
+
+.pixly-card-modal.visible {
+  display: block;
+}
+
+.pixly-card-modal.interactive {
+  pointer-events: auto; /* enables clicks when pinned */
+}
+
+/* Close Button */
+.pixly-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--pixly-card-surface);
+  border: 1px solid var(--pixly-border);
+  color: var(--pixly-text-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pixly-close-btn:hover {
+  background: var(--pixly-card-surface-sub);
+  color: var(--pixly-text);
+  transform: scale(1.05);
+}
+
+/* 2-Column Body Layout */
+.pixly-modal-body {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+/* Left Column: Compact Asset Preview Area */
+.pixly-preview-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pixly-preview-box {
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  background-color: var(--pixly-checker-1);
+  background-image: 
+    linear-gradient(45deg, var(--pixly-checker-2) 25%, transparent 25%), 
+    linear-gradient(-45deg, var(--pixly-checker-2) 25%, transparent 25%), 
+    linear-gradient(45deg, transparent 75%, var(--pixly-checker-2) 75%), 
+    linear-gradient(-45deg, transparent 75%, var(--pixly-checker-2) 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--pixly-border);
+}
+
+.pixly-preview-content {
+  max-width: 85%;
+  max-height: 85%;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.pixly-preview-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  text-align: center;
+  font-size: 9.5px;
+  color: var(--pixly-text-dim);
+  gap: 3px;
+}
+
+.pixly-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--pixly-card-surface);
+  border: 1px solid var(--pixly-border);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--pixly-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Right Column: Asset Details */
+.pixly-details-col {
+  display: flex;
+  flex-direction: column;
+  padding-right: 18px; /* space for close button */
+}
+
+.pixly-tag-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  background: var(--pixly-accent);
+  color: #0b1a17;
+  font-size: 9.5px;
+  font-weight: 700;
+  border-radius: 5px;
+  align-self: flex-start;
+  margin-bottom: 4px;
+  text-transform: lowercase;
+}
+
+.pixly-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pixly-text);
+  line-height: 1.2;
+}
+
+.pixly-subtitle {
+  font-size: 10px;
+  color: var(--pixly-text-dim);
+  margin-bottom: 6px;
+}
+
+/* Property Rows */
+.pixly-props-table {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--pixly-border-sub);
+}
+
+.pixly-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5px 0;
+  gap: 8px;
+}
+
+.pixly-item-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--pixly-text-dim);
+}
+
+.pixly-item-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pixly-item-val {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--pixly-text);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pixly-item-pill {
+  padding: 1.5px 6px;
+  border-radius: 5px;
+  background: var(--pixly-card-surface);
+  border: 1px solid var(--pixly-border);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--pixly-text);
+}
+
+.pixly-swatch-box {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1px solid var(--pixly-border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+/* Copy Icon Button */
+.pixly-copy-icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--pixly-text-dim);
+  cursor: pointer;
+  padding: 2.5px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.pixly-copy-icon-btn:hover {
+  background: var(--pixly-card-surface);
+  color: var(--pixly-accent);
+}
+
+.pixly-copy-icon-btn.copied {
+  color: #4ade80 !important;
+}
+
+/* Compact Bottom Action Bar */
+.pixly-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--pixly-border);
+}
+
+.pixly-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  background: var(--pixly-card-surface);
+  border: 1px solid var(--pixly-border);
+  border-radius: 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--pixly-text);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pixly-btn-secondary:hover {
+  background: var(--pixly-card-surface-sub);
+}
+
+.pixly-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pixly-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  background: var(--pixly-accent);
+  color: var(--pixly-accent-text);
+  border: none;
+  border-radius: 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pixly-btn-primary:hover {
+  background: var(--pixly-accent-hover);
+}
+
+.pixly-btn-primary.pinned {
+  background: #10b981;
+  color: #ffffff;
+}
+
+/* Toast Message */
+.pixly-toast-alert {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #10b981;
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
